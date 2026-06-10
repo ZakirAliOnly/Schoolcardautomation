@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String   @default("Admin")
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Class {
+  id           Int       @id @default(autoincrement())
+  name         String
+  code         String    @unique
+  designUrl    String?
+  designLayout Json?
+  students     Student[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Student {
+  id         Int          @id @default(autoincrement())
+  studentId  String       @unique
+  name       String
+  rollNumber String
+  active     Boolean      @default(true)
+  photoUrl   String?
+  rfidTag    String?
+  printedAt  DateTime?
+  classId    Int
+  class      Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  attendance Attendance[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  LEFT_EARLY
+  ABSENT
+}
+
+model Attendance {
+  id         Int              @id @default(autoincrement())
+  studentId  Int
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date       DateTime         @db.Date
+  checkInAt  DateTime?
+  checkOutAt DateTime?
+  status     AttendanceStatus
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([studentId, date])
+}
+
+model UnknownTap {
+  id        Int      @id @default(autoincrement())
+  uid       String
+  tappedAt  DateTime
+  createdAt DateTime @default(now())
+}
+
+model SchoolSetting {
+  id         Int      @id @default(1)
+  startTime  String   @default("08:00")
+  lateCutoff String   @default("08:15")
+  endTime    String   @default("13:30")
+  updatedAt  DateTime @updatedAt
+}
